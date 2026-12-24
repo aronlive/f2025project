@@ -1,0 +1,35 @@
+
+name: Crear APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilar FF2025 ARONLIVE
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.8
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Godot
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mkdir -p ~/.config
+          cp -r /root/.config/godot ~/.config/
+          cp -r /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/
+
+      - name: Crear APK
+        run: |
+          godot --headless --path . --export-debug "Android" FF2025-ARONLIVE-3D.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FF2025-ARONLIVE-3D
+          path: FF2025-ARONLIVE-3D.apk
