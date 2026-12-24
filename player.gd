@@ -3,8 +3,8 @@ extends CharacterBody3D
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
-var gravity = 9.8
 
+var gravity = 9.8
 var mobile_direction = Vector2.ZERO
 
 func set_mobile_direction(direction: Vector2):
