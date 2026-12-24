@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  GODOT_VERSION: 4.8
+  PROJECT_PATH: .
+
 jobs:
   build:
     name: Compilar FF2025 ARONLIVE
@@ -19,14 +23,27 @@ jobs:
 
       - name: Preparar Godot
         run: |
-          mkdir -p ~/.local/share/godot/export_templates
-          mkdir -p ~/.config
-          cp -r /root/.config/godot ~/.config/
-          cp -r /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Comprobar archivos
+        run: |
+          pwd
+          ls -la
+          test -f project.godot
+          test -f Main.tscn
+          test -f export_presets.cfg
+
+      - name: Instalar biblioteca necesaria
+        run: |
+          apt-get update
+          apt-get install -y libfontconfig1
 
       - name: Crear APK
         run: |
-          godot --headless --path . --export-debug "Android" FF2025-ARONLIVE-3D.apk
+          godot --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/FF2025-ARONLIVE-3D.apk"
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
