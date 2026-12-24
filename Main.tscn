@@ -60,3 +60,5 @@ offset_top = 480.0
 offset_right = 195.0
 offset_bottom = 640.0
 script = ExtResource("2")
+
+[connection signal="direction_changed" from="HUD/Joystick" to="Player" method="set_mobile_direction"]
