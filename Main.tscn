@@ -43,7 +43,7 @@ position = Vector3(0, 2.2, 6)
 rotation_degrees = Vector3(-12, 180, 0)
 current = true
 
-[node name="LobbyUI" type="CanvasLayer"]
+[node name="LobbyUI" type="CanvasLayer" parent="."]
 script = ExtResource("1")
 
 [node name="Title" type="Label" parent="LobbyUI"]
