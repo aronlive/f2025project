@@ -1,0 +1,39 @@
+
+extends Control
+
+signal direction_changed(direction: Vector2)
+
+var touch_index = -1
+var joystick_center = Vector2.ZERO
+var knob_position = Vector2.ZERO
+var joystick_radius = 65.0
+
+func _ready():
+    custom_minimum_size = Vector2(160, 160)
+    mouse_filter = Control.MOUSE_FILTER_STOP
+
+func _draw():
+    var center = size / 2
+    draw_circle(center, joystick_radius, Color(0.1, 0.1, 0.1, 0.55))
+    draw_circle(center + knob_position, 27, Color(0.9, 0.45, 0.1, 0.9))
+
+func _gui_input(event):
+    var center = size / 2
+
+    if event is InputEventScreenTouch:
+        if event.pressed and touch_index == -1:
+            touch_index = event.index
+            _update_knob(event.position - center)
+        elif not event.pressed and event.index == touch_index:
+            touch_index = -1
+            knob_position = Vector2.ZERO
+            direction_changed.emit(Vector2.ZERO)
+            queue_redraw()
+
+    elif event is InputEventScreenDrag and event.index == touch_index:
+        _update_knob(event.position - center)
+
+func _update_knob(offset: Vector2):
+    knob_position = offset.limit_length(joystick_radius)
+    direction_changed.emit(knob_position / joystick_radius)
+    queue_redraw()
